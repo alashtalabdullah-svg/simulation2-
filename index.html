@@ -3,191 +3,644 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>محاكاة تشغيلية — البرد لا ينتظر</title>
+<title>البرد لا ينتظر — محاكاة شركة «ثلج الواحة» الاحتمالية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --bg:#0b1320;--card:#121e31;--line:#233856;--ink:#eef5fc;--mut:#9bb0c7;
-  --acc:#ff7a1a;--ok:#22c55e;--bad:#ef4444;--info:#38bdf8;
+  --bg:#f4f7fa;
+  --pane:#ffffff;
+  --ink:#132238;
+  --mut:#52657d;
+  --line:#d9e2ec;
+  --line-strong:#bcccdc;
+  --brand:#8c1d18;      /* لمسة أكاديمية مستوحاة من هارفارد */
+  --brand-soft:#fdf2f2;
+  --accent:#1d5fa7;
+  --accent-soft:#eef5fc;
+  --ok:#156f49;
+  --ok-soft:#e8f6ef;
+  --warn:#9a5b00;
+  --warn-soft:#fff6e5;
+  --bad:#b42318;
+  --bad-soft:#fdeceb;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif}
-.wrap{max-width:880px;margin:0 auto;padding:24px 16px 60px}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.box small{display:block;color:var(--mut);font-size:12px}
-.box strong{font-size:19px;font-variant-numeric:tabular-nums}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
-h1{margin:0 0 6px;font-size:26px}
-.sub{color:var(--mut);margin:0 0 18px}
-.ctrl{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
-label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
-input[type=range]{width:100%;accent-color:var(--acc)}
-.btn{background:var(--acc);color:#09111d;border:0;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer}
-.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.out{margin-top:16px;padding:14px;border-radius:12px;background:#0e1a2b;border:1px solid var(--info)}
-.row{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
-@media(max-width:700px){.hud{grid-template-columns:repeat(2,1fr)}}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15.5px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;
+}
+.topbar{
+  background:var(--pane);
+  border-bottom:2px solid var(--brand);
+  padding:12px 20px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.brand-group{display:flex;align-items:center;gap:12px}
+.crest{
+  background:var(--brand);
+  color:#fff;
+  font-weight:700;
+  font-size:12.5px;
+  padding:6px 10px;
+  border-radius:6px;
+  letter-spacing:.3px;
+}
+.title-wrap h1{margin:0;font-size:18px;font-weight:700}
+.title-wrap p{margin:0;font-size:12.5px;color:var(--mut)}
+.scene-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 11px;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+}
+.tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* شبكة الأقسام الأربعة */
+.grid-4{
+  max-width:1440px;
+  margin:14px auto;
+  padding:0 14px 36px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.pane{
+  background:var(--pane);
+  border:1px solid var(--line);
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 2px 10px rgba(19,34,56,.04);
+  overflow:hidden;
+}
+.pane-head{
+  background:#f8fafc;
+  border-bottom:1px solid var(--line);
+  padding:10px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.pane-head h2{margin:0;font-size:14.5px;font-weight:700;color:var(--ink)}
+.pane-tag{
+  font-size:11.5px;
+  font-weight:600;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.pane-body{padding:16px;overflow-y:auto;max-height:560px}
+
+/* القسم 2: الداشبورد والشخصيات */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kpi{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px 10px;
+  background:#fbfdff;
+}
+.kpi small{display:block;font-size:11.5px;color:var(--mut)}
+.kpi strong{font-size:16px;font-variant-numeric:tabular-nums}
+.kpi.bad{border-color:#f3b4b0;background:var(--bad-soft);color:var(--bad)}
+.kpi.warn{border-color:#f3cf8c;background:var(--warn-soft);color:var(--warn)}
+.kpi.ok{border-color:#9cd6ba;background:var(--ok-soft);color:var(--ok)}
+
+.people{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.person{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:12.5px;
+  background:#fff;
+}
+.person b{display:block;font-size:13px}
+.person span{color:var(--mut);font-size:11.5px}
+
+/* القسم 3: رسائل البريد والتنبيهات */
+.mail{
+  border:1px solid var(--line);
+  border-inline-start:4px solid var(--accent);
+  border-radius:8px;
+  padding:10px 12px;
+  margin-bottom:10px;
+  background:#fcfdfe;
+  font-size:13.5px;
+}
+.mail.alert{border-inline-start-color:var(--brand);background:var(--brand-soft)}
+.mail-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:4px}
+.mail-top strong{color:var(--ink);font-size:13px}
+
+/* القسم 4: الخيارات والكتابة الحرة */
+.opt-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 14px}
+.opt-card{
+  border:1.5px solid var(--line);
+  border-radius:9px;
+  padding:9px 11px;
+  text-align:start;
+  background:#fff;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+  font-size:13px;
+}
+.opt-card:hover{border-color:var(--accent);background:var(--accent-soft)}
+.opt-card.selected{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.opt-num{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  padding:1px 6px;
+  border-radius:5px;
+  background:#e6edf5;
+  color:var(--ink);
+  margin-inline-end:6px;
+}
+
+textarea{
+  width:100%;
+  min-height:84px;
+  border:1.5px solid var(--line-strong);
+  border-radius:9px;
+  padding:10px 12px;
+  font:inherit;
+  font-size:13.5px;
+  color:var(--ink);
+  background:#fff;
+  resize:vertical;
+}
+textarea:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{
+  border:0;
+  border-radius:8px;
+  padding:9px 16px;
+  font-weight:700;
+  font-size:13.5px;
+  cursor:pointer;
+}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.secondary{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.result-box{
+  margin-top:14px;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  padding:12px 14px;
+  background:#f8fbff;
+  font-size:13.5px;
+}
+.prob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.prob-cell{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.prob-cell small{display:block;font-size:11px;color:var(--mut)}
+.prob-cell strong{font-size:15.5px;color:var(--accent)}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:start}
+th{background:#f4f7fa;font-weight:700}
+.num{text-align:end;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mut)}
+
+@media(max-width:1024px){
+  .grid-4{grid-template-columns:1fr}
+  .pane-body{max-height:none}
+}
+@media(max-width:640px){
+  .kpis,.people,.opt-list,.prob-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>البرد لا ينتظر — محرك القرار والاحتمالات</h1>
-  <p class="sub">اضبط الموارد والقرارات بنفسك في كل جولة، ثم اضغط «تنفيذ الجولة» لترى الحسابات والاحتمالات تتغير.</p>
 
-  <div class="hud" id="hud"></div>
-  <div class="card" id="stage"></div>
-</div>
+<header class="topbar">
+  <div class="brand-group">
+    <div class="crest">SIM LAB · 200K</div>
+    <div class="title-wrap">
+      <h1>البرد لا ينتظر — شركة «ثلج الواحة» لتوزيع الدجاج المجمّد</h1>
+      <p>الأحد 10 يناير 2027 · رمضان بعد 4 أسابيع · سقف التمويل 3.0M ر.س · عقد «السلسلة س» 17.3M/سنة</p>
+    </div>
+  </div>
+  <nav class="scene-tabs" id="sceneTabs"></nav>
+</header>
+
+<main class="grid-4">
+  <!-- القسم 1: القصة العامة والدور -->
+  <section class="pane" aria-label="القصة العامة">
+    <div class="pane-head">
+      <h2>1. القصة العامة ودورك</h2>
+      <span class="pane-tag">السياق والافتتاحية</span>
+    </div>
+    <div class="pane-body" id="paneStory"></div>
+  </section>
+
+  <!-- القسم 2: الداشبورد والشخصيات -->
+  <section class="pane" aria-label="الداشبورد والشخصيات">
+    <div class="pane-head">
+      <h2>2. لوحة المؤشرات والشخصيات</h2>
+      <span class="pane-tag">حالة الشركة الحية</span>
+    </div>
+    <div class="pane-body" id="paneDash"></div>
+  </section>
+
+  <!-- القسم 3: صندوق الرسائل والتحديثات -->
+  <section class="pane" aria-label="صندوق الرسائل">
+    <div class="pane-head">
+      <h2>3. صندوق الرسائل والبلاغات</h2>
+      <span class="pane-tag" id="mailCountTag">4 رسائل</span>
+    </div>
+    <div class="pane-body" id="paneMail"></div>
+  </section>
+
+  <!-- القسم 4: غرفة القرار والاحتمالات -->
+  <section class="pane" aria-label="غرفة القرار">
+    <div class="pane-head">
+      <h2>4. القرار والاحتمالات (خيارات + كتابة حرة)</h2>
+      <span class="pane-tag">محرك القرار</span>
+    </div>
+    <div class="pane-body" id="paneDecision"></div>
+  </section>
+</main>
 
 <script>
-const state = {
-  round: 0,
-  budgetM: 3.00,
-  overload: 105.6,
-  risk: 50,
-  chainSecured: false,
-  log: []
+// دوال إحصائية ورياضية (توزيع طبيعي، بواسون، بايز، Brier)
+function erf(x) {
+  const sign = x >= 0 ? 1 : -1;
+  x = Math.abs(x);
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const t = 1 / (1 + p * x);
+  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}
+function normCDF(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+function normPDF(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
+
+// دالة الخسارة الطبيعية لحساب الزيارات الفائتة من الاستغلال
+function calcMissedVisits(utilRatio, visitMin = 30, dailyVisits = 5.76) {
+  const mu = utilRatio * 360;
+  const sigma = 0.10 * mu;
+  const z = (360 - mu) / sigma;
+  const pOver = 1 - normCDF(z);
+  const lostMins = sigma * (normPDF(z) - z * (1 - normCDF(z)));
+  const missedPct = (lostMins / (visitMin * dailyVisits)) * 100;
+  return { pOver: +(pOver * 100).toFixed(1), missedPct: +missedPct.toFixed(1) };
+}
+
+// بواسون لاكتشاف المخالفات: P(T <= t) = 1 - exp(-lambda * t)
+function poissonDiscovery(lambda, years) {
+  return +((1 - Math.exp(-lambda * years)) * 100).toFixed(1);
+}
+
+// تحديث بايز: P(H|E)
+function bayesUpdate(prior, lr) {
+  const num = prior * lr;
+  const den = num + (1 - prior) * 1;
+  return +(num / den).toFixed(3);
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+const simState = {
+  sceneIdx: 0,
+  utilRiyadh: 1.056,
+  compliancePct: 43.7,
+  lambdaAudit: 0.86,
+  bayesChainProb: 0.435, // بعد تحديث بايز (0.30 * 1.8 / ...)
+  retentionAfterPack: 0.278,
+  turki90dProb: 0.353,
+  selectedOptionId: null,
+  customText: "",
+  lastOutcome: null,
+  history: [],
+  userEstimates: { growth: 60, loss: 40, chainDrop: 45 }
 };
 
-function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+const characters = [
+  { name: "أنت — مدير الموارد البشرية", role: "صانع التوصية والقائد التنظيمي · 90 دقيقة قبل الاجتماع" },
+  { name: "عبدالعزيز — الرئيس التنفيذي", role: "يريد نمو 20% خلال سنتين وأرقام احتمالية لا «توقعات»" },
+  { name: "سامر — مدير المبيعات (19 سنة)", role: "خبرة ميدانية عميقة؛ غير معاير (3/10) ويقترح تسجيل السائقين" },
+  { name: "هيفاء — الامتثال النظامي", role: "نبّهت لملف «قوى» و25 أبريل ومخاطر المسميات والتوطين" },
+  { name: "لينا — المالية", role: "تراقب سقف التمويل (3.0M)، هوامش الربح، وواقعية الافتراضات" },
+  { name: "إدريس — أقدم مندوب (11 سنة)", role: "يؤثر في 40 مندوباً؛ قلق من نزول عمولته (~548 ر.س) قبل رمضان" },
+  { name: "تركي الشمري — مندوب مطاعم الرياض", role: "الضاغط يتعطل للمرة الثانية؛ خطر مغادرته 35.3% خلال 90 يوماً" },
+  { name: "د. هند — لجنة المراجعة", role: "تدقق في الامتثال والحوكمة وسلامة الإجراءات قبل التوسع" }
+];
 
-// دالة حساب احتمال وقوع حدث بناءً على المخاطر والضغط
-function eventProb(base, riskFactor, loadFactor){
-  const p = base + (state.risk * riskFactor) + ((state.overload - 80) * loadFactor);
-  return clamp(p, 0.05, 0.90);
-}
-
-function renderHud(){
-  document.getElementById("hud").innerHTML = `
-    <div class="box"><small>الميزانية المتبقية (سقف 3M)</small><strong>${state.budgetM.toFixed(2)}M</strong></div>
-    <div class="box"><small>ضغط الميدان (الرياض)</small><strong>${state.overload.toFixed(1)}%</strong></div>
-    <div class="box"><small>مؤشر المخاطر</small><strong>${Math.round(state.risk)} / 100</strong></div>
-    <div class="box"><small>عقد السلسلة س (17.3M)</small><strong>${state.chainSecured ? "محمي" : "مهدد"}</strong></div>
-  `;
-}
-
-const rounds = [
+const initialMails = [
   {
-    title: "الجولة 1: معالجة اختناق الميدان في الرياض",
-    desc: "مندوب المطاعم يعمل 38.5 ساعة أسبوعياً مقابل 36 ساعة متاحة (ضغط 105.6%). كل مندوب إضافي يكلّف 0.08M في هذه المرحلة ويخفّض الضغط.",
-    control: `
-      <div class="ctrl">
-        <label><span>عدد المندوبين الإضافيين المراد ضمهم الآن:</span><span id="v1">8</span></label>
-        <input type="range" id="r1" min="0" max="20" step="1" value="8">
-      </div>
-      <button class="btn" id="runBtn">تنفيذ الجولة</button>
-    `,
-    onInit: () => {
-      const r = document.getElementById("r1"), v = document.getElementById("v1");
-      r.oninput = () => v.textContent = r.value;
-    },
-    onRun: () => {
-      const add = +document.getElementById("r1").value;
-      const cost = +(add * 0.08).toFixed(2);
-      state.budgetM = +(state.budgetM - cost).toFixed(2);
-      state.overload = clamp(105.6 - (add * 3.4), 65, 115);
-      state.risk = clamp(state.risk + (add < 6 ? 12 : -6), 0, 100);
-      const pFail = eventProb(0.15, 0.004, 0.005);
-      const hit = Math.random() < pFail;
-      if (hit) state.risk = clamp(state.risk + 10, 0, 100);
-      return `صُرف <strong>${cost.toFixed(2)}M</strong> لضم <strong>${add}</strong> مندوبين. أصبح الضغط <strong>${state.overload.toFixed(1)}%</strong>. احتمال تعثر ميداني كان <strong>${Math.round(pFail*100)}%</strong> ${hit ? "وتحقق بالفعل (+10 مخاطر)" : "ولم يحدث تعثر هذه الجولة"}.`;
-    }
+    from: "تركي الشمري (رسالة صوتية · 11:47 مساءً السبت)",
+    time: "أمس 23:47",
+    alert: true,
+    body: "«أستاذ، أنا جالس عند المستودع، الكمبروسر خربان للمرة الثانية هالشهر والحمولة 2.4 طن. أحس إني الوحيد اللي شايف إن الرياض تنهار.»"
   },
   {
-    title: "الجولة 2: التفاوض مع سامر والامتثال قبل 25 أبريل",
-    desc: "بدلاً من التسجيل الصوري كسائقين، حدّد ميزانية التصحيح والبدائل التدريبية (بالمليون) لرفع الامتثال وتهدئة الميدان.",
-    control: `
-      <div class="ctrl">
-        <label><span>ميزانية خطة التصحيح والتمكين (مليون ريال):</span><span id="v2">0.40M</span></label>
-        <input type="range" id="r2" min="0" max="1.20" step="0.05" value="0.40">
-      </div>
-      <button class="btn" id="runBtn">تنفيذ الجولة</button>
-    `,
-    onInit: () => {
-      const r = document.getElementById("r2"), v = document.getElementById("v2");
-      r.oninput = () => v.textContent = (+r.value).toFixed(2) + "M";
-    },
-    onRun: () => {
-      const alloc = +document.getElementById("r2").value;
-      state.budgetM = +(state.budgetM - alloc).toFixed(2);
-      const pAudit = eventProb(0.20, 0.006, 0.002);
-      const audited = Math.random() < pAudit;
-      if (alloc >= 0.35) {
-        state.risk = clamp(state.risk - 16, 0, 100);
-      } else {
-        state.risk = clamp(state.risk + 18, 0, 100);
-      }
-      if (audited && alloc < 0.35) {
-        state.budgetM = +(state.budgetM - 0.35).toFixed(2);
-        return `احتمال الرقابة كان <strong>${Math.round(pAudit*100)}%</strong> وحدث رصد رقابي مع نقص التغطية فخسرت <strong>0.35M</strong> إضافية وارتفعت المخاطر إلى <strong>${Math.round(state.risk)}</strong>.`;
-      }
-      return `تم تخصيص <strong>${alloc.toFixed(2)}M</strong>. احتمال الرقابة كان <strong>${Math.round(pAudit*100)}%</strong>. المخاطر الآن <strong>${Math.round(state.risk)}/100</strong>.`;
-    }
+    from: "لينا — المالية",
+    time: "اليوم 06:02",
+    alert: false,
+    body: "«قبل لا تدخل: المجلس ما يبي يسمع نتوقع. يبي يسمع احتمال كم؟ آخر مدير دخل بـ أنا واثق طلع من الاجتماع بدون ميزانية.»"
   },
   {
-    title: "الجولة 3: حماية عقد «السلسلة س» (17.3M) ضمن السقف",
-    desc: "اختر حجم فريق الغربية المرحلي (من 0 إلى 20 فرداً) لتغطية فروع السلسلة س في جدة ومكة قبل 1 يوليو. كل فرد يكلّف 0.06M في هذه المرحلة.",
-    control: `
-      <div class="ctrl">
-        <label><span>عدد أفراد الفريق المرحلي للغربية:</span><span id="v3">11</span></label>
-        <input type="range" id="r3" min="0" max="20" step="1" value="11">
-      </div>
-      <button class="btn" id="runBtn">تنفيذ الجولة</button>
-    `,
-    onInit: () => {
-      const r = document.getElementById("r3"), v = document.getElementById("v3");
-      r.oninput = () => v.textContent = r.value;
-    },
-    onRun: () => {
-      const team = +document.getElementById("r3").value;
-      const cost = +(team * 0.06).toFixed(2);
-      state.budgetM = +(state.budgetM - cost).toFixed(2);
-      state.chainSecured = team >= 10;
-      if (!state.chainSecured) state.risk = clamp(state.risk + 20, 0, 100);
-      return `تخصيص <strong>${cost.toFixed(2)}M</strong> لفريق <strong>${team}</strong> أفراد. حالة عقد «السلسلة س»: <strong>${state.chainSecured ? "محمي بنجاح" : "مهدد بالانتقال لمنافس"}</strong>.`;
-    }
+    from: "عبدالعزيز — الرئيس التنفيذي",
+    time: "اليوم 08:40",
+    alert: true,
+    body: "«الاجتماع الساعة عشر وعشر. أبي توصية واضحة: الأصناف الجديدة ولا الغربية.»"
+  },
+  {
+    from: "هيفاء — الامتثال + نظام المبيعات",
+    time: "اليوم 08:40",
+    alert: true,
+    body: "«فيه شي في قوى لازم تشوفه قبل الاجتماع.» · تنبيه: الزيارات الفائتة لمطاعم الرياض هذا الأسبوع = 7%."
+  },
+  {
+    from: "سامر + «مكتب الأفق للتوظيف»",
+    time: "اليوم 08:55",
+    alert: false,
+    body: "سامر: «عطني ستين مندوب مقيم وفتحت لك جدة في شهرين، وسجّلهم سواقين.» · مكتب الأفق: «نوفر 23 اسماً سعودياً بـ1,200 ريال بلا دوام.»"
   }
 ];
 
-function render(){
-  renderHud();
-  const stage = document.getElementById("stage");
-  if (state.round >= rounds.length) {
-    stage.innerHTML = `
-      <h2>انتهت الجولات الثلاث</h2>
-      <p>الرصيد المتبقي من سقف 3.00M: <strong>${state.budgetM.toFixed(2)}M</strong> | المخاطر النهائية: <strong>${Math.round(state.risk)}/100</strong> | العقد: <strong>${state.chainSecured ? "محمي" : "مهدد"}</strong>.</p>
-      <ul>${state.log.map(x => `<li>${x}</li>`).join("")}</ul>
-      <button class="btn" onclick="location.reload()">إعادة اللعب</button>
-    `;
-    return;
+const scenes = [
+  {
+    id: "strategy",
+    title: "المشهد 1: التوسع والامتثال (200k مستقبل)",
+    brief: `
+      <p><strong>من أنت وما الشركة؟</strong> أنت مدير الموارد البشرية في شركة <strong>«ثلج الواحة»</strong> لتوزيع الدجاج المجمّد (128 مندوباً بسيارات مبرّدة، منطقتا الشرقية والرياض، 1,684 عميلاً، مبيعات سنوية 189 مليون ريال).</p>
+      <p><strong>المعضلة اللحظية:</strong> رمضان بعد 4 أسابيع، وفي <strong>25 أبريل 2027</strong> يرتفع حد الاحتساب في التوطين، وفي <strong>1 يوليو</strong> تشترط <strong>«السلسلة س»</strong> (17.3M سنوياً) تغطية الغربية وإلا قد تسحب إدراجها (احتمال محدث ببايز = <strong>43.5%</strong>).</p>
+      <p><strong>مهمتك:</strong> اختر من بين <strong>10 خيارات جاهزة</strong> أو اكتب قرارك الكامل في خانة الكتابة الحرة ليحسب المحرك التبعات والاحتمالات.</p>
+    `,
+    options: [
+      { id: "opt1", label: "(أ) الأصناف الجديدة فقط (خضار وبطاطس) دون فتح الغربية", contribM: 1.88, lossProb: 20.1, goalProb: 22.7, cleanYear: 21.0, peakFundM: 1.12, note: "داخل سقف 3M دائماً، لكن خطر سحب السلسلة س يبقي احتمال نمو ≥20% عند 22.7% فقط." },
+      { id: "opt2", label: "(ب) فتح المنطقة الغربية كاملة فورًا بالمنتجات الحالية", contribM: -3.21, lossProb: 92.6, goalProb: 0.5, cleanYear: 4.5, peakFundM: 8.52, note: "يكسر سقف 3M (ذروة 8.52M) وخسارة متوقعة في 92.6% من المستقبلات." },
+      { id: "opt3", label: "(أ + ب) إطلاق الأصناف الجديدة + الغربية الكاملة معًا", contribM: 1.08, lossProb: 36.0, goalProb: 0.3, cleanYear: 3.0, peakFundM: 5.23, note: "يحقق النمو في 100% لكنه يكسر سقف التمويل في 99.7% من المستقبلات." },
+      { id: "opt4", label: "(ج) المسار المتوازن: الأصناف + فريق مصغّر (11) لجدة ومكة + تصحيح قوى قبل 25 أبريل", contribM: 2.64, lossProb: 6.3, goalProb: 93.7, cleanYear: 53.7, peakFundM: 1.72, note: "الأعلى توافقاً مع شروط المجلس (93.7%) وأقل ذيل خسارة (6.3%) ضمن سقف 3M." },
+      { id: "opt5", label: "المسار المحكوم: تأجيل قرار التوسع إلى 15 مارس (بعد رمضان)", contribM: 1.53, lossProb: 27.2, goalProb: 70.3, cleanYear: 29.0, peakFundM: 1.72, note: "تأخير 8 أسابيع يكلّف ~156 ألف/أسبوع ويهبط بجاهزية 1 يوليو من 94.6% إلى 51.9%." },
+      { id: "opt6", label: "معالجة الرياض أولًا (+8 مناديب، خفض الاستغلال لـ90%) + تصحيح قوى قبل 25 أبريل", contribM: 2.15, lossProb: 12.4, goalProb: 54.0, cleanYear: 36.5, peakFundM: 1.35, note: "يعالج ضغط 105.6% (الزيارات الفائتة 7.2% ← 0.7%) ويحمي الامتثال، لكنه يترك «السلسلة س» بعرضة للمخاطرة." },
+      { id: "opt7", label: "قبول عرض «مكتب الأفق» (23 اسماً سعودياً بـ1,200 ريال) لتسريع التغطية", contribM: 0.45, lossProb: 53.5, goalProb: 18.0, cleanYear: 6.0, peakFundM: 3.40, note: "معدل اكتشاف سنوي مرتفع (~87.3% إجمالي λ=2.06) ولا يغلق الفجوة بالكامل لعدم بلوغ حد الأجر المحتسب." },
+      { id: "opt8", label: "الاستمرار في تسجيل المندوبين كـ«سائقين» مؤقتًا لمدة 6 أشهر", contribM: 0.86, lossProb: 22.8, goalProb: 31.0, cleanYear: 12.0, peakFundM: 2.10, note: "قد يبدو موفراً في الشهر السادس، لكن اكتشاف المخالفة احتماليته 57.7% خلال سنة و92.4% خلال 3 سنوات." },
+      { id: "opt9", label: "(ج) + ضمان دخل 6 أشهر لإدريس و42 مندوب سلاسل + جدولة صباحية مبكرة", contribM: 2.72, lossProb: 5.4, goalProb: 94.5, cleanYear: 58.2, peakFundM: 1.80, note: "يخفض احتمال تباطؤ رمضان من 55% إلى 12% ويقلّص التسرّب السنوي المتوقع نحو 27.8%." },
+      { id: "opt10", label: "رفض التوسع هذا العام والتركيز الكامل على رفع الهوامش وتقليل الهدر", contribM: 1.40, lossProb: 18.0, goalProb: 12.0, cleanYear: 25.0, peakFundM: 0.65, note: "تكلفة منخفضة جداً لكنه يفوّت نمو 20% ويعرّض عقد «السلسلة س» (17.3M) للخطر." }
+    ]
+  },
+  {
+    id: "field_hr",
+    title: "المشهد 2: الميدان، التوظيف، وتركي وإدريس",
+    brief: `
+      <p><strong>لماذا 7% زيارات فائتة في مطاعم الرياض؟</strong> لأن الاستغلال 105.6% يعني متوسط حمل يومي 380.2 دقيقة مقابل 360 دقيقة متاحة؛ النموذج الطبيعي يخرج <strong>7.2%</strong> زيارات فائتة متوقعة (وتقفز إلى <strong>13.6%</strong> لو أُضيفت الأصناف دون توظيف).</p>
+      <p><strong>القوى العاملة والبقاء:</strong> عائد قمع التوظيف <strong>5.04%</strong> (1,670 متقدماً للوصول لـ90% ثقة في 73 تعييناً). التسرّب التاريخي 42.7% (~Beta(17.5,23.5))، وتركي بخطر مضاعف احتمال مغادرته <strong>35.3%</strong> خلال 90 يوماً.</p>
+    `,
+    options: [
+      { id: "hr1", label: "توظيف يعادل 1,670 متقدماً + جدولة صباحية + عمولة عادلة + ضمان 6 أشهر لإدريس", contribM: 2.68, lossProb: 5.8, goalProb: 94.0, cleanYear: 56.5, peakFundM: 1.78, note: "يعالج عنق الزجاجة الميداني والتسرّب (احتمال ≤35% تسرّب يصل ~86.1%) ويقلل تكلفة رمضان المتوقعة إلى ~0.12M." },
+      { id: "hr2", label: "إصدار تعميم جماعي بتعديل العمولة دون ضمان ولا جدولة صباحية", contribM: 2.10, lossProb: 14.5, goalProb: 78.0, cleanYear: 38.0, peakFundM: 1.65, note: "احتمال تباطؤ في رمضان ~55% واستقالة إدريس ~10% بتكلفة متوقعة ~0.24M." },
+      { id: "hr3", label: "تهديد الميدان بأن «أي تباطؤ مخالفة» وتثبيت العمولة الجديدة فورًا", contribM: 1.65, lossProb: 29.0, goalProb: 62.0, cleanYear: 22.0, peakFundM: 1.70, note: "احتمال تباطؤ مرتفع (~80%) واستقالة إدريس (~45%) بتكلفة متوقعة ~0.53M." },
+      { id: "hr4", label: "الاكتفاء بـ1,460 متقدماً فقط وتأجيل تدريب المشرفين والجدولة الصباحية", contribM: 1.92, lossProb: 17.2, goalProb: 68.0, cleanYear: 31.0, peakFundM: 1.55, note: "1,460 متقدماً احتمال بلوغ 73 تعييناً فيها ~54.5% فقط (رمية عملة تقريبية)." }
+    ]
   }
-  const r = rounds[state.round];
-  stage.innerHTML = `
-    <h2>${r.title}</h2>
-    <p>${r.desc}</p>
-    ${r.control}
-    <div id="res"></div>
-    <div class="row">
-      <button class="btn sec" id="nextBtn" disabled>الجولة التالية</button>
-    </div>
-  `;
-  r.onInit();
-  document.getElementById("runBtn").onclick = () => {
-    const msg = r.onRun();
-    state.log.push(msg);
-    renderHud();
-    document.getElementById("res").innerHTML = `<div class="out">${msg}</div>`;
-    document.getElementById("runBtn").disabled = true;
-    document.getElementById("nextBtn").disabled = false;
-  };
-  document.getElementById("nextBtn").onclick = () => {
-    state.round++;
-    render();
+];
+
+// محلل القرار المكتوب حراً (Free-Text Decision Engine)
+function evaluateCustomDecision(text, baseOpt) {
+  const t = (text || "").trim();
+  const hasStageC = /(مصغر|مصغّر|مرحلي|11|جدة ومكة|السلسلة س|سلسلة س)/.test(t);
+  const hasFullWest = /(الغربية كاملة|كل الغربية|ستين مندوب|60 مندوب)/.test(t);
+  const hasComplianceFix = /(25 أبريل|ابريل|امتثال|قوى|توطين|نطاقات|تصحيح|سعودي)/.test(t);
+  const hasFakeStaff = /(سائق|سواق|مكتب الأفق|وهمي|1200|1,200)/.test(t);
+  const hasDelayMarch = /(15 مارس|بعد رمضان|تأجيل|ننتظر)/.test(t);
+  const hasRetention = /(إدريس|ادريس|تركي|ضمان|عمولة|صباح|مشرف|تدريب)/.test(t);
+
+  let contribM = baseOpt ? baseOpt.contribM : 2.15;
+  let lossProb = baseOpt ? baseOpt.lossProb : 14.0;
+  let goalProb = baseOpt ? baseOpt.goalProb : 72.0;
+  let cleanYear = baseOpt ? baseOpt.cleanYear : 41.0;
+  let peakFundM = baseOpt ? baseOpt.peakFundM : 1.75;
+  const matched = [];
+
+  if (hasStageC) { contribM += 0.35; lossProb -= 5.0; goalProb += 14.0; cleanYear += 9.0; matched.push("مسار مرحلي/مصغّر يحمي السلسلة س"); }
+  if (hasFullWest) { contribM -= 3.4; lossProb += 45.0; goalProb -= 55.0; cleanYear -= 25.0; peakFundM = Math.max(peakFundM, 7.8); matched.push("توسع غربية كاملة مرتفع التمويل"); }
+  if (hasComplianceFix) { lossProb -= 4.5; goalProb += 6.0; cleanYear += 8.0; matched.push("معالجة الامتثال قبل 25 أبريل"); }
+  if (hasFakeStaff) { contribM -= 1.2; lossProb += 25.0; goalProb -= 22.0; cleanYear -= 18.0; matched.push("مخاطر توظيف/تسجيل غير نظامي"); }
+  if (hasDelayMarch) { contribM -= 0.85; lossProb += 9.0; goalProb -= 18.0; cleanYear -= 14.0; matched.push("تأجيل يرفع كلفة الانتظار (~156 ألف/أسبوع)"); }
+  if (hasRetention) { contribM += 0.12; lossProb -= 2.5; goalProb += 3.5; cleanYear += 5.0; matched.push("حزمة احتفاظ/تواصل بشري"); }
+
+  if (!t) {
+    matched.push("لم يُكتب نص إضافي؛ تم الاعتماد على الخيار المحدد فقط");
+  } else if (matched.length === 0) {
+    lossProb += 5.0;
+    matched.push("نص حر عام؛ أُضيفت علاوة عدم يقين (+5% احتمال خسارة)");
+  }
+
+  return {
+    contribM: +contribM.toFixed(2),
+    lossProb: +clamp(lossProb, 2.0, 96.0).toFixed(1),
+    goalProb: +clamp(goalProb, 0.5, 97.0).toFixed(1),
+    cleanYear: +clamp(cleanYear, 1.0, 75.0).toFixed(1),
+    peakFundM: +clamp(peakFundM, 0.4, 9.5).toFixed(2),
+    matched
   };
 }
-render();
+
+function renderTabs() {
+  const nav = document.getElementById("sceneTabs");
+  nav.innerHTML = scenes.map((s, i) => `
+    <button class="tab ${simState.sceneIdx === i ? "active" : ""}" onclick="switchScene(${i})">${s.title}</button>
+  `).join("");
+}
+
+function switchScene(idx) {
+  simState.sceneIdx = idx;
+  simState.selectedOptionId = null;
+  simState.lastOutcome = null;
+  renderAll();
+}
+
+function renderStory() {
+  const s = scenes[simState.sceneIdx];
+  const m105 = calcMissedVisits(simState.utilRiyadh);
+  const m115 = calcMissedVisits(1.152);
+  const m90 = calcMissedVisits(0.900);
+  document.getElementById("paneStory").innerHTML = `
+    ${s.brief}
+    <p class="note"><strong>لقطة رياضية من المشهد 1 (ميدان الرياض):</strong></p>
+    <table>
+      <thead><tr><th>حالة التشغيل</th><th class="num">الاستغلال</th><th class="num">يوم فوق الطاقة</th><th class="num">زيارات فائتة</th></tr></thead>
+      <tbody>
+        <tr><td>مطاعم الرياض الآن</td><td class="num">${(simState.utilRiyadh*100).toFixed(1)}%</td><td class="num">${m105.pOver}%</td><td class="num">${m105.missedPct}%</td></tr>
+        <tr><td>أصناف جديدة بلا توظيف</td><td class="num">115.2%</td><td class="num">${m115.pOver}%</td><td class="num">${m115.missedPct}%</td></tr>
+        <tr><td>بعد التوظيف (هدف 90%)</td><td class="num">90.0%</td><td class="num">${m90.pOver}%</td><td class="num">${m90.missedPct}%</td></tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function renderDash() {
+  const m = calcMissedVisits(simState.utilRiyadh);
+  const disc1Y = poissonDiscovery(simState.lambdaAudit, 1);
+  const disc3Y = poissonDiscovery(simState.lambdaAudit, 3);
+  const utilCls = simState.utilRiyadh > 1.0 ? "bad" : simState.utilRiyadh > 0.93 ? "warn" : "ok";
+  const compCls = simState.compliancePct >= 60 ? "ok" : "bad";
+  const chainCls = simState.bayesChainProb >= 0.45 ? "bad" : "warn";
+
+  document.getElementById("paneDash").innerHTML = `
+    <div class="kpis">
+      <div class="kpi ${utilCls}"><small>ضغط مطاعم الرياض</small><strong>${(simState.utilRiyadh*100).toFixed(1)}% (فائتة ${m.missedPct}%)</strong></div>
+      <div class="kpi ${compCls}"><small>التوطين الفعلي (المطلوب 60%)</small><strong>${simState.compliancePct.toFixed(1)}%</strong></div>
+      <div class="kpi ${chainCls}"><small>سحب السلسلة س (بايز)</small><strong>${(simState.bayesChainProb*100).toFixed(1)}%</strong></div>
+      <div class="kpi warn"><small>اكتشاف المخالفة (1س / 3س)</small><strong>${disc1Y}% / ${disc3Y}%</strong></div>
+      <div class="kpi"><small>تسرّب السعوديين (بعد الحزمة)</small><strong>${(simState.retentionAfterPack*100).toFixed(1)}%</strong></div>
+      <div class="kpi bad"><small>تركي خلال 90 يوماً</small><strong>${(simState.turki90dProb*100).toFixed(1)}%</strong></div>
+    </div>
+    <p class="note" style="margin:6px 0 4px"><strong>الشخصيات في غرفة القرار:</strong></p>
+    <div class="people">
+      ${characters.map(c => `<div class="person"><b>${c.name}</b><span>${c.role}</span></div>`).join("")}
+    </div>
+  `;
+}
+
+function renderMail() {
+  const extraMails = [...simState.history].reverse().map((h, i) => ({
+    from: `تقرير المحرك · قرار #${simState.history.length - i}`,
+    time: "الآن",
+    alert: h.lossProb > 25,
+    body: `القرار: «${h.summary}» → مساهمة متوقعة ${h.contribM}M | احتمال خسارة ${h.lossProb}% | شروط المجلس ${h.goalProb}% | «السنة النظيفة» ${h.cleanYear}%.`
+  }));
+  const all = [...extraMails, ...initialMails];
+  document.getElementById("mailCountTag").textContent = `${all.length} رسائل`;
+  document.getElementById("paneMail").innerHTML = all.map(m => `
+    <div class="mail ${m.alert ? "alert" : ""}">
+      <div class="mail-top"><strong>${m.from}</strong><span>${m.time}</span></div>
+      <div>${m.body}</div>
+    </div>
+  `).join("");
+}
+
+function selectOpt(id) {
+  simState.selectedOptionId = id;
+  renderDecision();
+}
+
+function runDecision() {
+  const s = scenes[simState.sceneIdx];
+  const opt = s.options.find(o => o.id === simState.selectedOptionId) || null;
+  const txtEl = document.getElementById("freeDecisionInput");
+  const customText = txtEl ? txtEl.value : "";
+  simState.customText = customText;
+
+  if (!opt && !customText.trim()) {
+    alert("اختر أحد الخيارات أو اكتب قرارك في خانة الكتابة الحرة أولاً.");
+    return;
+  }
+
+  const out = evaluateCustomDecision(customText, opt);
+  // محاكاة قرعة d100 لـ «السنة النظيفة»
+  const d100 = Math.floor(Math.random() * 100) + 1;
+  const isCleanYear = d100 <= out.cleanYear;
+
+  // تحديث مؤشرات الحالة العامة بناءً على القرار
+  if (opt && (opt.id === "opt4" || opt.id === "opt9" || opt.id === "hr1")) {
+    simState.utilRiyadh = 0.90;
+    simState.compliancePct = 60.0;
+    simState.bayesChainProb = 0.061;
+    simState.turki90dProb = 0.246;
+  } else if (opt && (opt.id === "opt7" || opt.id === "opt8")) {
+    simState.lambdaAudit = 2.06;
+  }
+
+  const summary = customText.trim()
+    ? (opt ? `${opt.label} + نص مخصص` : customText.trim().slice(0, 70))
+    : opt.label;
+
+  simState.lastOutcome = { ...out, opt, customText, d100, isCleanYear, summary };
+  simState.history.push({ summary, contribM: out.contribM, lossProb: out.lossProb, goalProb: out.goalProb, cleanYear: out.cleanYear });
+
+  renderDash();
+  renderMail();
+  renderStory();
+  renderDecision();
+}
+
+function renderDecision() {
+  const s = scenes[simState.sceneIdx];
+  const out = simState.lastOutcome;
+  const brierLoss = Math.pow((simState.userEstimates.loss / 100) - ((out ? out.lossProb : 6.3) / 100), 2).toFixed(3);
+  const brierGoal = Math.pow((simState.userEstimates.growth / 100) - ((out ? out.goalProb : 93.7) / 100), 2).toFixed(3);
+
+  document.getElementById("paneDecision").innerHTML = `
+    <p class="note" style="margin-top:0"><strong>اختر من الخيارات المتاحة (${s.options.length} خيارات):</strong></p>
+    <div class="opt-list">
+      ${s.options.map((o, idx) => `
+        <button type="button" class="opt-card ${simState.selectedOptionId === o.id ? "selected" : ""}" onclick="selectOpt('${o.id}')">
+          <span class="opt-num">#${idx + 1}</span>${o.label}
+        </button>
+      `).join("")}
+    </div>
+
+    <label for="freeDecisionInput" style="display:block;font-weight:700;font-size:13.5px;margin-bottom:6px">
+      أو اكتب قرارك وتفاصيل خطتك بنفسك (يحلل المحرك الكلمات والكميات والالتزامات الزمنية):
+    </label>
+    <textarea id="freeDecisionInput" placeholder="مثال: أبدأ بتصحيح المسميات ورفع الرواتب قبل 25 أبريل، وأطلق الأصناف الجديدة مع فريق مصغّر من 11 شخصاً لتغطية فروع السلسلة س في جدة ومكة، وأعطي إدريس ضمان 6 أشهر...">${simState.customText}</textarea>
+
+    <div class="actions">
+      <button type="button" class="btn primary" onclick="runDecision()">تنفيذ القرار وحساب الاحتمالات</button>
+      <button type="button" class="btn ghost" onclick="resetSim()">إعادة ضبط المحاكاة</button>
+    </div>
+
+    ${out ? `
+      <div class="result-box">
+        <div><strong>نتيجة المحرك الاحتمالي:</strong> ${out.opt ? out.opt.note : "قرار مكتوب حر"}</div>
+        <div class="prob-grid">
+          <div class="prob-cell"><small>المساهمة المتوقعة (نضج)</small><strong>${out.contribM}M ر.س</strong></div>
+          <div class="prob-cell"><small>احتمال الخسارة</small><strong>${out.lossProb}%</strong></div>
+          <div class="prob-cell"><small>تحقيق شروط المجلس</small><strong>${out.goalProb}%</strong></div>
+          <div class="prob-cell"><small>ذروة التمويل (سقف 3M)</small><strong>${out.peakFundM}M ر.س</strong></div>
+          <div class="prob-cell"><small>احتمال «السنة النظيفة»</small><strong>${out.cleanYear}%</strong></div>
+          <div class="prob-cell"><small>رمية النرد (d100 = ${out.d100})</small><strong>${out.isCleanYear ? "سنة نظيفة" : "أزمة/اختبار"}</strong></div>
+        </div>
+        <div class="note"><strong>العناصر التي التقطها المحلل من قرارك:</strong> ${out.matched.join(" · ")}</div>
+        <div class="note" style="margin-top:6px"><strong>مؤشر المعايرة (Brier = (q−o)²):</strong> النمو ≥20% = <strong>${brierGoal}</strong> · الخسارة = <strong>${brierLoss}</strong> (الأقرب للصفر أدق معايرة).</div>
+      </div>
+    ` : ""}
+  `;
+}
+
+function resetSim() {
+  simState.utilRiyadh = 1.056;
+  simState.compliancePct = 43.7;
+  simState.lambdaAudit = 0.86;
+  simState.bayesChainProb = 0.435;
+  simState.retentionAfterPack = 0.278;
+  simState.turki90dProb = 0.353;
+  simState.selectedOptionId = null;
+  simState.customText = "";
+  simState.lastOutcome = null;
+  simState.history = [];
+  renderAll();
+}
+
+function renderAll() {
+  renderTabs();
+  renderStory();
+  renderDash();
+  renderMail();
+  renderDecision();
+}
+
+renderAll();
 </script>
 </body>
 </html>
