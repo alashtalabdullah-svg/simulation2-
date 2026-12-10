@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاكاة تشغيلية — البرد لا ينتظر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0b1320;--card:#121e31;--line:#233856;--ink:#eef5fc;--mut:#9bb0c7;
+  --acc:#ff7a1a;--ok:#22c55e;--bad:#ef4444;--info:#38bdf8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:24px 16px 60px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box small{display:block;color:var(--mut);font-size:12px}
+.box strong{font-size:19px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+h1{margin:0 0 6px;font-size:26px}
+.sub{color:var(--mut);margin:0 0 18px}
+.ctrl{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.btn{background:var(--acc);color:#09111d;border:0;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.out{margin-top:16px;padding:14px;border-radius:12px;background:#0e1a2b;border:1px solid var(--info)}
+.row{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
+@media(max-width:700px){.hud{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>البرد لا ينتظر — محرك القرار والاحتمالات</h1>
+  <p class="sub">اضبط الموارد والقرارات بنفسك في كل جولة، ثم اضغط «تنفيذ الجولة» لترى الحسابات والاحتمالات تتغير.</p>
+
+  <div class="hud" id="hud"></div>
+  <div class="card" id="stage"></div>
+</div>
+
+<script>
+const state = {
+  round: 0,
+  budgetM: 3.00,
+  overload: 105.6,
+  risk: 50,
+  chainSecured: false,
+  log: []
+};
+
+function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+// دالة حساب احتمال وقوع حدث بناءً على المخاطر والضغط
+function eventProb(base, riskFactor, loadFactor){
+  const p = base + (state.risk * riskFactor) + ((state.overload - 80) * loadFactor);
+  return clamp(p, 0.05, 0.90);
+}
+
+function renderHud(){
+  document.getElementById("hud").innerHTML = `
+    <div class="box"><small>الميزانية المتبقية (سقف 3M)</small><strong>${state.budgetM.toFixed(2)}M</strong></div>
+    <div class="box"><small>ضغط الميدان (الرياض)</small><strong>${state.overload.toFixed(1)}%</strong></div>
+    <div class="box"><small>مؤشر المخاطر</small><strong>${Math.round(state.risk)} / 100</strong></div>
+    <div class="box"><small>عقد السلسلة س (17.3M)</small><strong>${state.chainSecured ? "محمي" : "مهدد"}</strong></div>
+  `;
+}
+
+const rounds = [
+  {
+    title: "الجولة 1: معالجة اختناق الميدان في الرياض",
+    desc: "مندوب المطاعم يعمل 38.5 ساعة أسبوعياً مقابل 36 ساعة متاحة (ضغط 105.6%). كل مندوب إضافي يكلّف 0.08M في هذه المرحلة ويخفّض الضغط.",
+    control: `
+      <div class="ctrl">
+        <label><span>عدد المندوبين الإضافيين المراد ضمهم الآن:</span><span id="v1">8</span></label>
+        <input type="range" id="r1" min="0" max="20" step="1" value="8">
+      </div>
+      <button class="btn" id="runBtn">تنفيذ الجولة</button>
+    `,
+    onInit: () => {
+      const r = document.getElementById("r1"), v = document.getElementById("v1");
+      r.oninput = () => v.textContent = r.value;
+    },
+    onRun: () => {
+      const add = +document.getElementById("r1").value;
+      const cost = +(add * 0.08).toFixed(2);
+      state.budgetM = +(state.budgetM - cost).toFixed(2);
+      state.overload = clamp(105.6 - (add * 3.4), 65, 115);
+      state.risk = clamp(state.risk + (add < 6 ? 12 : -6), 0, 100);
+      const pFail = eventProb(0.15, 0.004, 0.005);
+      const hit = Math.random() < pFail;
+      if (hit) state.risk = clamp(state.risk + 10, 0, 100);
+      return `صُرف <strong>${cost.toFixed(2)}M</strong> لضم <strong>${add}</strong> مندوبين. أصبح الضغط <strong>${state.overload.toFixed(1)}%</strong>. احتمال تعثر ميداني كان <strong>${Math.round(pFail*100)}%</strong> ${hit ? "وتحقق بالفعل (+10 مخاطر)" : "ولم يحدث تعثر هذه الجولة"}.`;
+    }
+  },
+  {
+    title: "الجولة 2: التفاوض مع سامر والامتثال قبل 25 أبريل",
+    desc: "بدلاً من التسجيل الصوري كسائقين، حدّد ميزانية التصحيح والبدائل التدريبية (بالمليون) لرفع الامتثال وتهدئة الميدان.",
+    control: `
+      <div class="ctrl">
+        <label><span>ميزانية خطة التصحيح والتمكين (مليون ريال):</span><span id="v2">0.40M</span></label>
+        <input type="range" id="r2" min="0" max="1.20" step="0.05" value="0.40">
+      </div>
+      <button class="btn" id="runBtn">تنفيذ الجولة</button>
+    `,
+    onInit: () => {
+      const r = document.getElementById("r2"), v = document.getElementById("v2");
+      r.oninput = () => v.textContent = (+r.value).toFixed(2) + "M";
+    },
+    onRun: () => {
+      const alloc = +document.getElementById("r2").value;
+      state.budgetM = +(state.budgetM - alloc).toFixed(2);
+      const pAudit = eventProb(0.20, 0.006, 0.002);
+      const audited = Math.random() < pAudit;
+      if (alloc >= 0.35) {
+        state.risk = clamp(state.risk - 16, 0, 100);
+      } else {
+        state.risk = clamp(state.risk + 18, 0, 100);
+      }
+      if (audited && alloc < 0.35) {
+        state.budgetM = +(state.budgetM - 0.35).toFixed(2);
+        return `احتمال الرقابة كان <strong>${Math.round(pAudit*100)}%</strong> وحدث رصد رقابي مع نقص التغطية فخسرت <strong>0.35M</strong> إضافية وارتفعت المخاطر إلى <strong>${Math.round(state.risk)}</strong>.`;
+      }
+      return `تم تخصيص <strong>${alloc.toFixed(2)}M</strong>. احتمال الرقابة كان <strong>${Math.round(pAudit*100)}%</strong>. المخاطر الآن <strong>${Math.round(state.risk)}/100</strong>.`;
+    }
+  },
+  {
+    title: "الجولة 3: حماية عقد «السلسلة س» (17.3M) ضمن السقف",
+    desc: "اختر حجم فريق الغربية المرحلي (من 0 إلى 20 فرداً) لتغطية فروع السلسلة س في جدة ومكة قبل 1 يوليو. كل فرد يكلّف 0.06M في هذه المرحلة.",
+    control: `
+      <div class="ctrl">
+        <label><span>عدد أفراد الفريق المرحلي للغربية:</span><span id="v3">11</span></label>
+        <input type="range" id="r3" min="0" max="20" step="1" value="11">
+      </div>
+      <button class="btn" id="runBtn">تنفيذ الجولة</button>
+    `,
+    onInit: () => {
+      const r = document.getElementById("r3"), v = document.getElementById("v3");
+      r.oninput = () => v.textContent = r.value;
+    },
+    onRun: () => {
+      const team = +document.getElementById("r3").value;
+      const cost = +(team * 0.06).toFixed(2);
+      state.budgetM = +(state.budgetM - cost).toFixed(2);
+      state.chainSecured = team >= 10;
+      if (!state.chainSecured) state.risk = clamp(state.risk + 20, 0, 100);
+      return `تخصيص <strong>${cost.toFixed(2)}M</strong> لفريق <strong>${team}</strong> أفراد. حالة عقد «السلسلة س»: <strong>${state.chainSecured ? "محمي بنجاح" : "مهدد بالانتقال لمنافس"}</strong>.`;
+    }
+  }
+];
+
+function render(){
+  renderHud();
+  const stage = document.getElementById("stage");
+  if (state.round >= rounds.length) {
+    stage.innerHTML = `
+      <h2>انتهت الجولات الثلاث</h2>
+      <p>الرصيد المتبقي من سقف 3.00M: <strong>${state.budgetM.toFixed(2)}M</strong> | المخاطر النهائية: <strong>${Math.round(state.risk)}/100</strong> | العقد: <strong>${state.chainSecured ? "محمي" : "مهدد"}</strong>.</p>
+      <ul>${state.log.map(x => `<li>${x}</li>`).join("")}</ul>
+      <button class="btn" onclick="location.reload()">إعادة اللعب</button>
+    `;
+    return;
+  }
+  const r = rounds[state.round];
+  stage.innerHTML = `
+    <h2>${r.title}</h2>
+    <p>${r.desc}</p>
+    ${r.control}
+    <div id="res"></div>
+    <div class="row">
+      <button class="btn sec" id="nextBtn" disabled>الجولة التالية</button>
+    </div>
+  `;
+  r.onInit();
+  document.getElementById("runBtn").onclick = () => {
+    const msg = r.onRun();
+    state.log.push(msg);
+    renderHud();
+    document.getElementById("res").innerHTML = `<div class="out">${msg}</div>`;
+    document.getElementById("runBtn").disabled = true;
+    document.getElementById("nextBtn").disabled = false;
+  };
+  document.getElementById("nextBtn").onclick = () => {
+    state.round++;
+    render();
+  };
+}
+render();
+</script>
+</body>
+</html>
